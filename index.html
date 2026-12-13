@@ -79,7 +79,10 @@
             margin: 0 0 16px;
             color: var(--text);
         }
-        .hero h1 span { color: var(--text); }
+        .hero h1 span {
+            background: linear-gradient(transparent 62%, rgba(227, 184, 102, 0.55) 62%);
+            padding: 0 2px;
+        }
         .hero p.lead {
             font-size: 19px;
             color: var(--muted);
@@ -89,7 +92,7 @@
         .pill {
             display: inline-block;
             background: var(--honey);
-            color: var(--text);
+            color: var(--ink);
             font-weight: 800;
             font-size: 14px;
             padding: 6px 14px;
@@ -107,11 +110,11 @@
             font-size: 16px;
         }
         .btn:hover { filter: brightness(1.08); }
-        .btn.secondary {
-            background: transparent;
-            color: var(--ink);
-            border: 2px solid var(--ink);
-            margin-left: 10px;
+.btn:focus-visible { outline: 3px solid var(--honey); outline-offset: 3px; }
+        .hero-note {
+            margin: 12px 0 0;
+            font-size: 15px;
+            color: var(--muted);
         }
         .hero-art {
             background: var(--teal);
@@ -172,6 +175,7 @@
             background: var(--card);
             border-radius: 22px;
             padding: 22px;
+            box-shadow: 0 4px 8px rgba(45, 58, 58, 0.1);
         }
         .step::before {
             counter-increment: step;
@@ -181,7 +185,7 @@
             height: 40px;
             border-radius: 50%;
             background: var(--honey);
-            color: var(--text);
+            color: var(--ink);
             font-weight: 800;
             display: grid;
             place-items: center;
@@ -203,8 +207,10 @@
         }
         .deck img {
             width: 100%;
-            height: 220px;
+            aspect-ratio: 16 / 11;
+            height: auto;
             object-fit: cover;
+            object-position: center top;
         }
         .deck .caption {
             padding: 16px 18px;
@@ -217,12 +223,20 @@
             border-radius: 28px;
             padding: 48px 24px;
             text-align: center;
+            border: 1px solid transparent;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) .hero h1 span { background: linear-gradient(transparent 70%, rgba(227, 184, 102, 0.4) 70%); }
+            :root:not([data-theme="light"]) .cta { border-color: rgba(250, 247, 242, 0.18); }
+            :root:not([data-theme="light"]) .feature,
+            :root:not([data-theme="light"]) .step,
+            :root:not([data-theme="light"]) .deck { box-shadow: 0 0 0 1px rgba(250, 247, 242, 0.08); }
         }
         .cta h2 { color: #FAF7F2; margin-bottom: 10px; }
         .cta p { margin: 0 auto 26px; max-width: 560px; opacity: 0.92; font-size: 17px; }
         .cta .btn {
             background: var(--honey);
-            color: var(--text);
+            color: var(--ink);
         }
 
         /* Waitlist form */
@@ -271,18 +285,26 @@
             font-size: 14px;
             text-align: center;
         }
-        footer a { color: var(--muted); margin: 0 10px; }
+        footer a { color: var(--muted); display: inline-block; padding: 12px 10px; }
 
         /* Tablet and up */
         @media (min-width: 720px) {
             .hero { grid-template-columns: 1.1fr 0.9fr; padding-top: 40px; }
-            .grid.three { grid-template-columns: repeat(3, 1fr); }
+            .grid.three { grid-template-columns: repeat(2, 1fr); }
             .decks { grid-template-columns: repeat(2, 1fr); }
             .steps { grid-template-columns: repeat(3, 1fr); }
             .step { flex-direction: column; }
         }
-        @media (max-width: 480px) {
-            .btn.secondary { margin: 10px 0 0 0; display: inline-block; }
+        @media (min-width: 960px) {
+            .grid.three { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 719px) {
+            section { padding: 40px 0; }
+            .hero { padding-bottom: 40px; gap: 24px; }
+            .hero p.lead { font-size: 18px; }
+            .hero-art { padding: 16px; }
+            .hero-art img { width: min(100%, 260px); }
+            .btn.block-mobile { display: block; text-align: center; }
         }
     </style>
 </head>
@@ -301,8 +323,9 @@
         <div>
             <span class="pill">Chores, but make it fun</span>
             <h1>Turn chores into <span>monster missions</span></h1>
-            <p class="lead">MonsterDeck gives every family member a deck of chore cards. Kids complete missions, earn stars, and save up for rewards. Parents stay in control of every chore and reward.</p>
-            <a class="btn" href="#get">Join the waitlist</a>
+            <p class="lead">A family chore app where every chore is a monster card. Kids finish missions, earn stars and save up for rewards. Parents decide the chores and the rewards.</p>
+            <a class="btn block-mobile" href="#get">Join the waitlist</a>
+            <p class="hero-note">Coming soon to iPhone and Android.</p>
         </div>
         <div class="hero-art">
             <img src="images/monster_welcome.png" alt="A friendly MonsterDeck monster waving hello">
@@ -334,8 +357,8 @@
                 <p>A podium and progress charts keep everyone motivated, parents included.</p>
             </div>
             <div class="feature">
-                <h3>Ideas for chores</h3>
-                <p>Build a custom deck from its name and your child's age to get age-appropriate chore suggestions.</p>
+                <h3>Chore ideas by age</h3>
+                <p>Name a new deck, add your child's age, and get chore suggestions that fit.</p>
             </div>
         </div>
     </section>
@@ -367,7 +390,7 @@
 
     <section id="decks">
         <h2>Meet the decks</h2>
-        <p class="sub">Every deck is a themed set of missions for a different part of the day or home.</p>
+        <p class="sub">Each deck is a themed set of missions, like mornings or the kitchen.</p>
         <div class="decks">
             <div class="deck">
                 <img src="images/deck_morning_hero.jpg" alt="Morning Hero mission deck cover">
@@ -384,7 +407,7 @@
         <div class="cta">
             <div id="wl-intro">
             <h2>Ready for monster missions?</h2>
-            <p>MonsterDeck is coming soon to iPhone and Android. Leave your email and we will let you know the moment it is ready.</p>
+            <p>MonsterDeck is coming soon to iPhone and Android. Leave your email and we’ll tell you the day it launches.</p>
             </div>
             <form class="waitlist-form" id="waitlist-form">
                 <div>
