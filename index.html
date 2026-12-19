@@ -66,24 +66,40 @@
         }
         .brand img { width: 36px; height: 36px; border-radius: 10px; }
 
-        /* Hero */
+        /* Hero: photo with copy on the empty wall.
+           The photo is light in both themes, so hero text always uses ink. */
         .hero {
-            display: grid;
-            gap: 32px;
-            align-items: center;
-            padding: 24px 0 56px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border-radius: 28px;
+            overflow: hidden;
+            background: #EAD2C2;
+            margin: 8px 0 0;
+        }
+        .hero-photo {
+            order: 2;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            object-position: 72% center;
+        }
+        .hero-copy {
+            order: 1;
+            padding: 28px 22px 8px;
         }
         .hero h1 {
-            font-size: clamp(34px, 6vw, 56px);
+            font-size: clamp(34px, 5.2vw, 56px);
             line-height: 1.1;
             margin: 0 0 16px;
-            color: var(--text);
+            color: var(--ink);
         }
         .hero p.lead {
             font-size: 19px;
-            color: var(--muted);
+            color: var(--ink);
             margin: 0 0 28px;
-            max-width: 520px;
+            max-width: 460px;
         }
         .pill {
             display: inline-block;
@@ -110,18 +126,8 @@
         .hero-note {
             margin: 12px 0 0;
             font-size: 15px;
-            color: var(--muted);
-        }
-        .hero-art {
-            background: var(--teal);
-            border-radius: 28px;
-            padding: 28px;
-            display: grid;
-            place-items: center;
-        }
-        .hero-art img {
-            width: min(100%, 420px);
-            height: auto;
+            color: var(--ink);
+            opacity: 0.8;
         }
 
         /* Sections */
@@ -227,6 +233,7 @@
             :root:not([data-theme="light"]) .step,
             :root:not([data-theme="light"]) .deck { box-shadow: 0 0 0 1px rgba(250, 247, 242, 0.08); }
         }
+        .cta-monster { width: 120px; height: auto; margin: -8px auto 12px; border-radius: 24px; }
         .cta h2 { color: #FAF7F2; margin-bottom: 10px; }
         .cta p { margin: 0 auto 26px; max-width: 560px; opacity: 0.92; font-size: 17px; }
         .cta .btn {
@@ -282,54 +289,27 @@
         }
         footer a { color: var(--muted); display: inline-block; padding: 12px 10px; }
 
-        /* Story band (photo) */
-        .story {
-            position: relative;
-            border-radius: 28px;
-            overflow: hidden;
-            background: #EAD2C2;
-            padding: 0;
-            margin: 8px 0 0;
-        }
-        .story img {
-            width: 100%;
-            height: auto;
-            aspect-ratio: 4 / 3;
-            object-fit: cover;
-            object-position: 72% center;
-        }
-        .story-text {
-            padding: 24px 22px 28px;
-            color: var(--ink);
-        }
-        .story-text h2 {
-            font-size: clamp(26px, 4vw, 40px);
-            line-height: 1.15;
-            margin: 0 0 10px;
-            color: var(--ink);
-            text-align: left;
-        }
-        .story-text p {
-            margin: 0;
-            font-size: 17px;
-            color: var(--ink);
-            max-width: 420px;
-        }
-        @media (min-width: 720px) {
-            .story img { aspect-ratio: 16 / 9; object-position: center; }
-            .story-text {
-                position: absolute;
-                top: 50%;
-                left: 0;
-                transform: translateY(-50%);
-                width: 52%;
-                padding: 0 0 0 clamp(28px, 5vw, 56px);
-            }
-        }
-
         /* Tablet and up */
         @media (min-width: 720px) {
-            .hero { grid-template-columns: 1.1fr 0.9fr; padding-top: 40px; }
+            .hero {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                aspect-ratio: 16 / 9;
+            }
+            .hero-photo {
+                position: absolute;
+                inset: 0;
+                height: 100%;
+                aspect-ratio: auto;
+                object-position: right center;
+            }
+            .hero-copy {
+                position: relative;
+                width: 54%;
+                padding: 40px 0 40px clamp(28px, 5vw, 56px);
+            }
+            .hero p.lead { font-size: 17px; }
             .grid.three { grid-template-columns: repeat(2, 1fr); }
             .decks { grid-template-columns: repeat(2, 1fr); }
             .steps { grid-template-columns: repeat(3, 1fr); }
@@ -340,10 +320,7 @@
         }
         @media (max-width: 719px) {
             section { padding: 40px 0; }
-            .hero { padding-bottom: 40px; gap: 24px; }
             .hero p.lead { font-size: 18px; }
-            .hero-art { padding: 16px; }
-            .hero-art img { width: min(100%, 260px); }
             .btn.block-mobile { display: block; text-align: center; }
         }
     </style>
@@ -360,26 +337,16 @@
 <main id="top" class="wrap">
 
     <div class="hero">
-        <div>
+        <img class="hero-photo" src="images/toys_wall.jpg" width="1344" height="756" fetchpriority="high"
+             alt="A pile of kids' toys, trading cards and colored pencils stacked against a sunny wall">
+        <div class="hero-copy">
             <span class="pill">Chores, but make it fun</span>
             <h1>Turn chores into <span>monster missions</span></h1>
             <p class="lead">A family chore app where every chore is a monster card. Kids finish missions, earn stars and save up for rewards. Parents decide the chores and the rewards.</p>
             <a class="btn block-mobile" href="#get">Join the waitlist</a>
             <p class="hero-note">Coming soon to iPhone and Android.</p>
         </div>
-        <div class="hero-art">
-            <img src="images/monster_welcome.png" alt="A friendly MonsterDeck monster waving hello">
-        </div>
     </div>
-
-    <section class="story" aria-labelledby="story-title">
-        <img src="images/toys_wall.jpg" width="1344" height="756" loading="lazy"
-             alt="A pile of kids' toys, trading cards and colored pencils stacked against a sunny wall">
-        <div class="story-text">
-            <h2 id="story-title">The mess is real.<br>The fun can be too.</h2>
-            <p>Toys, cards and crayons pile up fast. MonsterDeck turns tidying them into missions kids actually want to finish.</p>
-        </div>
-    </section>
 
     <section id="features">
         <h2>Everything families need</h2>
@@ -455,6 +422,7 @@
     <section id="get">
         <div class="cta">
             <div id="wl-intro">
+            <img class="cta-monster" src="images/monster_welcome.png" width="160" height="160" loading="lazy" alt="A friendly MonsterDeck monster waving hello">
             <h2>Ready for monster missions?</h2>
             <p>MonsterDeck is coming soon to iPhone and Android. Leave your email and we’ll tell you the day it launches.</p>
             </div>
