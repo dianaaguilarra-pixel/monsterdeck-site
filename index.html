@@ -282,6 +282,51 @@
         }
         footer a { color: var(--muted); display: inline-block; padding: 12px 10px; }
 
+        /* Story band (photo) */
+        .story {
+            position: relative;
+            border-radius: 28px;
+            overflow: hidden;
+            background: #EAD2C2;
+            padding: 0;
+            margin: 8px 0 0;
+        }
+        .story img {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            object-position: 72% center;
+        }
+        .story-text {
+            padding: 24px 22px 28px;
+            color: var(--ink);
+        }
+        .story-text h2 {
+            font-size: clamp(26px, 4vw, 40px);
+            line-height: 1.15;
+            margin: 0 0 10px;
+            color: var(--ink);
+            text-align: left;
+        }
+        .story-text p {
+            margin: 0;
+            font-size: 17px;
+            color: var(--ink);
+            max-width: 420px;
+        }
+        @media (min-width: 720px) {
+            .story img { aspect-ratio: 16 / 9; object-position: center; }
+            .story-text {
+                position: absolute;
+                top: 50%;
+                left: 0;
+                transform: translateY(-50%);
+                width: 52%;
+                padding: 0 0 0 clamp(28px, 5vw, 56px);
+            }
+        }
+
         /* Tablet and up */
         @media (min-width: 720px) {
             .hero { grid-template-columns: 1.1fr 0.9fr; padding-top: 40px; }
@@ -326,6 +371,15 @@
             <img src="images/monster_welcome.png" alt="A friendly MonsterDeck monster waving hello">
         </div>
     </div>
+
+    <section class="story" aria-labelledby="story-title">
+        <img src="images/toys_wall.jpg" width="1344" height="756" loading="lazy"
+             alt="A pile of kids' toys, trading cards and colored pencils stacked against a sunny wall">
+        <div class="story-text">
+            <h2 id="story-title">The mess is real.<br>The fun can be too.</h2>
+            <p>Toys, cards and crayons pile up fast. MonsterDeck turns tidying them into missions kids actually want to finish.</p>
+        </div>
+    </section>
 
     <section id="features">
         <h2>Everything families need</h2>
