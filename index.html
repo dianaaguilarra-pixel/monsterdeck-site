@@ -53,7 +53,7 @@
 
         /* Header */
         header.top {
-            padding: 18px 0;
+            padding: 18px 16px;
         }
         .brand {
             display: flex;
@@ -68,14 +68,18 @@
 
         /* Hero: photo with copy on the empty wall.
            The photo is light in both themes, so hero text always uses ink. */
+        .hero-wrap { position: relative; }
+        .hero-wrap header.top {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            z-index: 2;
+        }
+        .hero-wrap .brand { color: var(--ink); }
         .hero {
             position: relative;
             display: flex;
             flex-direction: column;
-            border-radius: 28px;
-            overflow: hidden;
             background: #EAD2C2;
-            margin: 8px 0 0;
         }
         .hero-photo {
             order: 2;
@@ -87,7 +91,7 @@
         }
         .hero-copy {
             order: 1;
-            padding: 28px 22px 8px;
+            padding: 88px 16px 12px;
         }
         .hero h1 {
             font-size: clamp(34px, 5.2vw, 56px);
@@ -292,10 +296,9 @@
         /* Tablet and up */
         @media (min-width: 720px) {
             .hero {
-                display: flex;
                 flex-direction: row;
                 align-items: center;
-                aspect-ratio: 16 / 9;
+                min-height: min(56.25vw, 92vh);
             }
             .hero-photo {
                 position: absolute;
@@ -306,10 +309,14 @@
             }
             .hero-copy {
                 position: relative;
-                width: 54%;
-                padding: 40px 0 40px clamp(28px, 5vw, 56px);
+                width: 100%;
+                max-width: 1040px;
+                margin: 0 auto;
+                padding: 96px 16px 48px;
             }
-            .hero p.lead { font-size: 17px; }
+            .hero-copy > * { max-width: 52%; }
+            .hero-copy .pill, .hero-copy .btn { max-width: none; }
+            .hero p.lead { font-size: 17px; max-width: min(460px, 52%); }
             .grid.three { grid-template-columns: repeat(2, 1fr); }
             .decks { grid-template-columns: repeat(2, 1fr); }
             .steps { grid-template-columns: repeat(3, 1fr); }
@@ -327,15 +334,13 @@
 </head>
 <body>
 
+<div id="top" class="hero-wrap">
 <header class="top wrap">
     <a class="brand" href="#top">
         <img src="images/icon.png" alt="">
         MonsterDeck
     </a>
 </header>
-
-<main id="top" class="wrap">
-
     <div class="hero">
         <img class="hero-photo" src="images/toys_wall.jpg" width="1344" height="756" fetchpriority="high"
              alt="A pile of kids' toys, trading cards and colored pencils stacked against a sunny wall">
@@ -347,6 +352,9 @@
             <p class="hero-note">Coming soon to iPhone and Android.</p>
         </div>
     </div>
+</div>
+
+<main class="wrap">
 
     <section id="features">
         <h2>Everything families need</h2>
