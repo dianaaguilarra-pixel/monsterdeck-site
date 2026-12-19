@@ -101,6 +101,7 @@
            Only runs when script adds .tidy (motion allowed); otherwise the real photo shows. */
         .hero-media .hero-empty, .hero-media .toy { display: none; }
         .tidy .hero-media .hero-empty { display: block; }
+        .tidy .hero-media { z-index: 0; }
         .tidy .hero-media .toy {
             display: block;
             position: absolute;
@@ -108,8 +109,15 @@
             width: auto; height: auto;
             object-fit: fill;
             transform-origin: 50% 50%;
-            will-change: transform;
-            filter: drop-shadow(-6px 6px 6px rgba(70, 45, 30, 0.28));
+            will-change: transform, filter;
+        }
+        .tidy .hero-media .toy-shadow {
+            display: block;
+            position: absolute;
+            left: 0; top: 0;
+            pointer-events: none;
+            transform-origin: 50% 100%;
+            will-change: transform, opacity;
         }
         .tidy .hero-media .hero-photo { opacity: 0; }
         .tidy .hero-wrap { position: sticky; top: 0; }
@@ -534,26 +542,27 @@
     // Where each toy sits in the photo: x, y, width, height (photo pixels).
     var HOME = {
         pencils: [765, 623, 326, 113],
-        cards:   [826, 579, 221, 75],
-        dino:    [794, 444, 305, 140],
-        mask:    [817, 350, 259, 144],
-        bow:     [867, 38, 169, 347]
+        cards:   [826, 577, 221, 79],
+        dino:    [794, 444, 305, 142],
+        mask:    [817, 348, 259, 147],
+        bow:     [867, 38, 171, 349]
     };
-    // Scattered spots: fx = share of the visible width, y = photo pixel (floor), rotation, scale.
+    // Scattered spots. Toys never rotate or resize (they keep their real shape):
+    // fx = centre as a share of the visible width, b = where the toy's base rests (photo pixels).
     var SCATTER = {
         wide: {
-            mask:    { fx: 0.12, y: 640, r: 22,  s: 0.95 },
-            bow:     { fx: 0.33, y: 690, r: -80, s: 0.72 },
-            pencils: { fx: 0.53, y: 712, r: 16,  s: 0.95 },
-            cards:   { fx: 0.69, y: 700, r: -14, s: 1 },
-            dino:    { fx: 0.89, y: 640, r: -12, s: 0.95 }
+            mask:    { fx: 0.12, b: 750 },
+            cards:   { fx: 0.44, b: 728 },
+            pencils: { fx: 0.38, b: 754 },
+            dino:    { fx: 0.78, b: 744 },
+            bow:     { fx: 0.94, b: 602 }
         },
         narrow: {
-            mask:    { fx: 0.15, y: 645, r: 22,  s: 0.9 },
-            bow:     { fx: 0.37, y: 700, r: -80, s: 0.66 },
-            cards:   { fx: 0.60, y: 712, r: -14, s: 0.95 },
-            pencils: { fx: 0.72, y: 735, r: 16,  s: 0.9 },
-            dino:    { fx: 0.83, y: 645, r: -12, s: 0.9 }
+            bow:     { fx: 0.12, b: 602 },
+            mask:    { fx: 0.30, b: 744 },
+            pencils: { fx: 0.42, b: 752 },
+            cards:   { fx: 0.64, b: 736 },
+            dino:    { fx: 0.84, b: 746 }
         }
     };
     // When each toy moves, as a share of the scroll (bottom of the pile first).
@@ -564,14 +573,28 @@
         mask:    [0.42, 0.72],
         bow:     [0.56, 0.86]
     };
+    var STACK = { pencils: 1, cards: 2, dino: 3, mask: 4, bow: 5 };
 
     var toys = [].slice.call(media.querySelectorAll(".toy"));
     var photo = media.querySelector(".hero-photo");
     var copy = document.querySelector(".hero-copy");
     var geo = null, ticking = false;
 
+    // Each toy gets a cast shadow: its own silhouette, darkened and laid on the floor
+    // away from the sun (the light in the photo comes from the upper left).
+    var shadows = {};
+    toys.forEach(function (el) {
+        var sh = el.cloneNode(false);
+        sh.className = "toy-shadow";
+        sh.removeAttribute("data-toy");
+        sh.setAttribute("aria-hidden", "true");
+        media.insertBefore(sh, toys[0]);
+        shadows[el.dataset.toy] = sh;
+    });
+
     function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
     function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    function lerp(a, b, t) { return a + (b - a) * t; }
 
     function measure() {
         var W = media.clientWidth, H = media.clientHeight;
@@ -593,14 +616,14 @@
             copyRight = cr.left - mr.left + cr.width * 0.6;
         }
         geo = {
-            s: s, ox: ox, oy: oy, set: set, H: H, copyBottom: copyBottom, copyRight: copyRight,
+            s: s, ox: ox, oy: oy, set: set, W: W, H: H, copyBottom: copyBottom, copyRight: copyRight,
             start: -stickTop,
             dist: Math.max(1, scroller.offsetHeight - wrap.offsetHeight)
         };
         toys.forEach(function (el) {
             var h = HOME[el.dataset.toy];
-            el.style.width = h[2] * s + "px";
-            el.style.height = h[3] * s + "px";
+            el.style.width = shadows[el.dataset.toy].style.width = h[2] * s + "px";
+            el.style.height = shadows[el.dataset.toy].style.height = h[3] * s + "px";
         });
     }
 
@@ -608,25 +631,36 @@
         ticking = false;
         if (!geo) measure();
         var p = clamp((window.scrollY - geo.start) / geo.dist);
+        var lift = geo.H * 0.14;
         toys.forEach(function (el) {
             var k = el.dataset.toy, h = HOME[k], sc = geo.set[k], w = WINDOW[k];
-            var t = ease(clamp((p - w[0]) / (w[1] - w[0])));
-            var homeX = geo.ox + h[0] * geo.s, homeY = geo.oy + h[1] * geo.s;
+            var raw = clamp((p - w[0]) / (w[1] - w[0]));
+            var t = ease(raw);
             var bw = h[2] * geo.s, bh = h[3] * geo.s;
-            // scattered: centre the toy at fx across the box, resting on floor y
-            var fromX = sc.fx * media.clientWidth - bw / 2;
-            var fromY = geo.oy + sc.y * geo.s - bh / 2;
-            if (fromX < geo.copyRight) {
-                // visual top of the rotated, scaled toy
-                var rad = Math.abs(sc.r) * Math.PI / 180;
-                var vh = (Math.abs(Math.sin(rad)) * bw + Math.abs(Math.cos(rad)) * bh) * sc.s;
-                var minY = geo.copyBottom + vh / 2 - bh / 2;
-                fromY = Math.min(Math.max(fromY, minY), geo.H - bh / 2 - vh * 0.35);
+            var homeX = geo.ox + h[0] * geo.s, homeY = geo.oy + h[1] * geo.s;
+            var fromX = sc.fx * geo.W - bw / 2;
+            var fromY = geo.oy + sc.b * geo.s - bh;
+            if (fromX < geo.copyRight && fromY < geo.copyBottom) {
+                fromY = Math.min(geo.copyBottom, geo.H - bh * 0.92);
             }
-            var x = fromX + (homeX - fromX) * t;
-            var y = fromY + (homeY - fromY) * t - Math.sin(Math.PI * t) * geo.H * 0.16;
-            var r = sc.r * (1 - t), z = sc.s + (1 - sc.s) * t;
-            el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) rotate(" + r.toFixed(2) + "deg) scale(" + z.toFixed(3) + ")";
+            fromX = Math.min(Math.max(fromX, -bw * 0.08), geo.W - bw * 0.92);
+            // glide: rise first, travel, then settle gently into place
+            var up = Math.sin(Math.PI * Math.pow(raw, 0.8));
+            // toys that start under the text float low so they never cross it
+            var myLift = fromX + bw / 2 < geo.copyRight ? Math.min(lift, Math.max(0, fromY - geo.copyBottom - 24)) : lift;
+            var x = lerp(fromX, homeX, t);
+            var baseY = lerp(fromY, homeY, t);
+            var y = baseY - up * myLift;
+            el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
+            el.style.zIndex = raw > 0.5 ? 10 + STACK[k] : Math.round(fromY + bh);
+            // a warm "magic" glow only while the toy is moving
+            el.style.filter = up > 0.01 ? "drop-shadow(0 0 " + (6 + up * 10).toFixed(1) + "px rgba(255, 214, 140, " + (up * 0.85).toFixed(2) + "))" : "none";
+            // cast shadow stays on the surface under the toy; it fades and softens as the toy rises
+            var sh = shadows[k];
+            var a = (1 - up * 0.75) * 0.32 * (1 - clamp((p - 0.86) / 0.12));
+            sh.style.opacity = a.toFixed(3);
+            sh.style.filter = "brightness(0) blur(" + (2 + up * 8).toFixed(1) + "px)";
+            sh.style.transform = "translate(" + (x + up * lift * 0.6).toFixed(1) + "px," + baseY.toFixed(1) + "px) skewX(-58deg) scaleY(" + (0.28 - up * 0.08).toFixed(3) + ")";
         });
         photo.style.opacity = clamp((p - 0.86) / 0.12).toFixed(3);
     }
