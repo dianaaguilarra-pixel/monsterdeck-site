@@ -72,7 +72,7 @@
 <main>
     <a class="home" href="./">&larr; Back to MonsterDeck home</a>
     <h1>MonsterDeck Privacy Policy</h1>
-    <p class="updated">Last updated: December 17, 2026</p>
+    <p class="updated">Last updated: December 22, 2026</p>
 
     <h2>1. Introduction</h2>
     <p>MonsterDeck ("we," "our," or "us") is a chore and reward app for families. This Privacy Policy explains what information we collect when you use the MonsterDeck app, how we use it, who we share it with, and your choices. Parents or guardians create the account and enter all information about their children.</p>
@@ -101,8 +101,9 @@
     <p>Website waitlist (visitors to our website, not app users). The waitlist is for adults aged 18 or older only. We do not knowingly collect information from anyone under 18 through the waitlist.</p>
     <ul>
         <li>Email address, and an optional first name, if you join the waitlist. We use them only to tell you when MonsterDeck launches. They are stored with Supabase. You can ask us to delete them at any time using the contact address in section 11.</li>
-        <li>IP address, recorded automatically when you join the waitlist. We use it only for marketing about MonsterDeck. It is not linked to any app account, and is stored with Supabase. You can ask us to delete it along with your email at any time using the contact address in section 11.</li>
+        <li>IP address, recorded automatically when you join the waitlist. We use it for marketing about MonsterDeck and to stop fake sign-ups. It is not linked to any app account, and is stored with Supabase. You can ask us to delete it along with your email at any time using the contact address in section 11.</li>
         <li>Waitlist position (a number assigned in the order people join), so we can tell you where you are in line.</li>
+        <li>A check that you are a person and not a bot. When you reach the waitlist form, your browser connects to Cloudflare Turnstile, which looks at technical information such as your IP address and details about your browser and device. We receive only the result of the check. This check is used on our website only, not in the app.</li>
     </ul>
 
     <h2>4. How We Use Information</h2>
@@ -117,10 +118,11 @@
     <p>We do not use personal information for advertising, and we do not use children's information for behavioral tracking. The app includes no advertising SDKs and no third-party analytics SDKs.</p>
 
     <h2>5. Service Providers</h2>
-    <p>We share information only with the service providers that run the app:</p>
+    <p>We share information only with the service providers that run the app and our website:</p>
     <ul>
         <li>Supabase (cloud database and sign-in): stores your account, family, child profile, chore, reward, and app session records in the cloud</li>
         <li>RevenueCat (purchases): manages subscriptions and receives your app user ID and purchase and entitlement information</li>
+        <li>Cloudflare (website only): runs the Turnstile check that protects the waitlist form from bots. See the <a href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener">Turnstile privacy addendum</a>.</li>
         <li>Apple and Google: process payments and subscriptions under their own privacy policies</li>
     </ul>
     <p>Supabase may process the IP address of waitlist sign-ups, and Supabase and RevenueCat may process IP addresses as part of running their services. We do not sell or rent personal information.</p>

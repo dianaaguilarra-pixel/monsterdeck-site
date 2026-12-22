@@ -283,6 +283,8 @@
         .wl-success h3 { font-size: 26px; margin: 0 0 8px; color: #FAF7F2; }
         .wl-success p, .cta .wl-success p { margin: 0 0 12px; max-width: none; font-size: 17px; text-align: center; }
         .waitlist-form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+        /* Space is held for the Cloudflare check (65px tall) so the button does not jump */
+        .waitlist-form .human-check { min-height: 65px; }
         .form-status { min-height: 1.5em; text-align: center; font-weight: 700; }
 
         footer {
@@ -455,6 +457,7 @@
                     <input type="checkbox" id="wl-consent" required>
                     <span>I agree that MonsterDeck may store my email to tell me when the app launches. See the <a href="privacy-policy.html">Privacy Policy</a>.</span>
                 </label>
+                <div class="human-check" id="wl-check"></div>
                 <button class="btn" type="submit">Join the waitlist</button>
                 <div class="form-status" id="wl-status" role="status" aria-live="polite"></div>
             </form>
@@ -482,16 +485,82 @@
 
 <script>
 (function () {
-    var SUPABASE_URL = "https://uynbrunhvdknpoiyfwla.supabase.co";
-    // Publishable key: designed to be public. The database only lets it call
-    // join_waitlist, which saves one signup and returns its queue number.
-    var SUPABASE_KEY = "sb_publishable_A641gVwp9xK27HVCdHtLgA_qE7P6shr";
+    // The only public way into the waitlist. It checks the visitor with Cloudflare
+    // Turnstile, then saves the signup and returns its queue number.
+    var JOIN_URL = "https://yihigntrnlgmhhfulqec.supabase.co/functions/v1/join-waitlist";
+    // Turnstile sitekey: designed to be public. The matching secret key is only in Supabase.
+    var TURNSTILE_SITEKEY = "0x4AAAAAAG8KA0_liA1gmrWF";
 
     var form = document.getElementById("waitlist-form");
     var status = document.getElementById("wl-status");
     var button = form.querySelector("button[type=submit]");
 
     function say(message) { status.textContent = message; }
+
+    // ---- "Are you human?" check (Cloudflare Turnstile) ----
+    var widgetId = null;
+    var token = null;
+    var checkFailed = false;
+    var submitWhenChecked = false;
+
+    var CHECK_FAILED = "The \u201care you human?\u201d check didn\u2019t load. Turn off any ad blocker for this page, reload it and try again.";
+
+    function onCheckFailed() {
+        checkFailed = true;
+        token = null;
+        if (submitWhenChecked) {
+            submitWhenChecked = false;
+            button.disabled = false;
+            say(CHECK_FAILED);
+        }
+    }
+
+    function resetCheck() {
+        token = null;
+        if (widgetId !== null) { window.turnstile.reset(widgetId); }
+    }
+
+    window.onTurnstileLoad = function () {
+        widgetId = window.turnstile.render("#wl-check", {
+            sitekey: TURNSTILE_SITEKEY,
+            action: "waitlist",
+            theme: "light",
+            // The full-width box needs 300px, which the narrowest phones don't have.
+            size: document.getElementById("wl-check").offsetWidth >= 300 ? "flexible" : "compact",
+            language: "en",
+            callback: function (newToken) {
+                token = newToken;
+                checkFailed = false;
+                if (submitWhenChecked) {
+                    submitWhenChecked = false;
+                    join();
+                }
+            },
+            "expired-callback": function () { token = null; },
+            "error-callback": onCheckFailed
+        });
+    };
+
+    function loadCheck() {
+        var script = document.createElement("script");
+        script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad";
+        script.async = true;
+        script.onerror = onCheckFailed;
+        document.head.appendChild(script);
+    }
+
+    // Contact Cloudflare only for visitors who get near the form, not for everyone on the page.
+    if ("IntersectionObserver" in window) {
+        var observer = new IntersectionObserver(function (entries) {
+            if (entries.some(function (entry) { return entry.isIntersecting; })) {
+                observer.disconnect();
+                loadCheck();
+            }
+        }, { rootMargin: "300px" });
+        observer.observe(form);
+    } else {
+        loadCheck();
+    }
 
     // Hides the whole form (fields, checkboxes, button and status) and shows the thank-you message.
     function showSuccess(email, queueNumber) {
@@ -513,23 +582,37 @@
             return;
         }
 
-        var email = document.getElementById("wl-email").value.trim().toLowerCase();
-        var name = document.getElementById("wl-name").value.trim();
-
         button.disabled = true;
+        if (token) {
+            join();
+        } else if (checkFailed) {
+            button.disabled = false;
+            say(CHECK_FAILED);
+        } else {
+            // Still checking: the signup is sent as soon as the check is done.
+            submitWhenChecked = true;
+            say("One moment, checking you\u2019re human. Tick the box above if it asks.");
+        }
+    });
+
+    function join() {
+        var email = document.getElementById("wl-email").value.trim().toLowerCase();
+        var payload = JSON.stringify({
+            email: email,
+            name: document.getElementById("wl-name").value.trim(),
+            website: document.getElementById("wl-website").value,
+            token: token
+        });
+
         say("Saving...");
 
         // The database can take a few seconds to wake up after a quiet spell,
         // so a connection error or server error is retried twice before giving up.
         function send(attemptsLeft) {
-            return fetch(SUPABASE_URL + "/rest/v1/rpc/join_waitlist", {
+            return fetch(JOIN_URL, {
                 method: "POST",
-                headers: {
-                    "apikey": SUPABASE_KEY,
-                    "Authorization": "Bearer " + SUPABASE_KEY,
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({ p_email: email, p_name: name || null })
+                headers: { "Content-Type": "application/json" },
+                body: payload
             }).then(function (res) {
                 if (!res.ok) {
                     throw res;
@@ -545,19 +628,25 @@
             });
         }
 
-        send(2).then(function (queueNumber) {
-            showSuccess(email, queueNumber);
+        send(2).then(function (result) {
+            showSuccess(email, result.queue_number);
         }).catch(function (err) {
             if (err && err.status === 409) {
                 say("You're already on the list. Thank you!");
+            } else if (err && err.status === 403) {
+                say("We couldn\u2019t confirm you\u2019re human. Please try again.");
+            } else if (err && err.status === 429) {
+                say("Too many signups from this connection. Please try again in an hour.");
             } else if (err && err.status) {
                 say("Something went wrong. Please try again in a moment.");
             } else {
                 say("Could not connect. Please check your connection and try again.");
             }
+            // Each check can be used once, so get a fresh one for the next try.
+            resetCheck();
             button.disabled = false;
         });
-    });
+    }
 })();
 </script>
 
